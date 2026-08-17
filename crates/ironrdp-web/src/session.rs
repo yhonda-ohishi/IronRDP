@@ -685,6 +685,11 @@ impl iron_remote_desktop::Session for Session {
         }
         .build();
 
+        // Without this the session layer drops every windowing order on the floor, so a RemoteApp
+        // connection never reports its windows. The reactivation path below already sets it, and
+        // both ironrdp-client and the FFI set it right after building the stage.
+        active_stage.set_window_support_level(connection_result.window_support_level);
+
         // Timer interval for driving clipboard lock timeouts (5 second interval)
         let mut cleanup_interval = IntervalStream::new(5_000).fuse();
 

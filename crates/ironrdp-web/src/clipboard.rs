@@ -1228,7 +1228,11 @@ impl FileMetadata {
     }
 }
 
-#[cfg(test)]
+// These tests build the JS callbacks the backend hands out, so they abort with "cannot call
+// wasm-bindgen imported functions on non-wasm targets" under a host `cargo test`. Restricting them
+// to wasm keeps them out of the workspace test run, which is what the crate used to achieve by
+// turning its whole test target off.
+#[cfg(all(test, target_arch = "wasm32"))]
 mod tests {
     use ironrdp::cliprdr::pdu::FileDescriptor;
     use ironrdp_core::AsAny as _;
